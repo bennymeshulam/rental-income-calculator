@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>מחשבון תשואה שנתי</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0e1a; --surface: #111827; --surface2: #1a2235; --border: #2a3a52;
+  --accent: #00d4aa; --accent2: #f6ad55; --accent3: #63b3ed; --red: #fc8181;
+  --text: #e2e8f0; --muted: #64748b;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Heebo', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; padding: 16px 12px 40px; }
+.header { text-align: center; margin-bottom: 14px; }
+.header h1 { font-size: 1.6rem; font-weight: 900; letter-spacing: -1px; background: linear-gradient(135deg, var(--accent), var(--accent3)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+.header p { color: var(--muted); font-size: 0.78rem; margin-top: 3px; }
+
+.cur-bar { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+.cur-bar span { font-size: 0.78rem; color: var(--muted); }
+.cur-toggle { display: flex; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+.cur-toggle button { background: transparent; color: var(--muted); font-family: 'Heebo', sans-serif; font-weight: 700; font-size: 0.85rem; padding: 8px 22px; border: none; cursor: pointer; transition: all 0.2s; }
+.cur-toggle button.active { background: var(--accent); color: #0a0e1a; }
+.fx-wrap { display: none; align-items: center; gap: 5px; }
+.fx-wrap input { width: 60px; background: var(--surface2); border: 1px solid var(--border); border-radius: 7px; color: var(--text); font-family: 'Heebo',sans-serif; font-size: 0.83rem; padding: 5px 7px; outline: none; direction: ltr; text-align: center; }
+
+.tabs { display: flex; gap: 6px; justify-content: center; margin-bottom: 14px; flex-wrap: wrap; }
+.tab { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; color: var(--muted); font-family: 'Heebo',sans-serif; font-size: 0.8rem; font-weight: 600; padding: 7px 16px; cursor: pointer; transition: all 0.2s; }
+.tab.active { background: var(--accent); border-color: var(--accent); color: #0a0e1a; }
+.section { display: none; } .section.active { display: block; }
+
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; max-width: 700px; margin: 0 auto 14px; }
+@media(max-width:600px) { .grid2 { grid-template-columns: 1fr; } }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+.ct { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: var(--accent); margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+.field { margin-bottom: 10px; }
+.field > label { display: block; font-size: 0.76rem; color: var(--muted); margin-bottom: 4px; }
+.iw { position: relative; }
+.iw .sy { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 0.8rem; pointer-events: none; }
+input[type="number"] { width: 100%; background: var(--surface2); border: 1px solid var(--border); border-radius: 7px; color: var(--text); font-family: 'Heebo',sans-serif; font-size: 0.88rem; font-weight: 500; padding: 7px 10px 7px 28px; outline: none; transition: border-color 0.2s; direction: ltr; text-align: right; }
+input[type="number"]:focus { border-color: var(--accent); }
+input[type="number"]::-webkit-inner-spin-button { opacity: 0; }
+.tr { display: flex; align-items: center; justify-content: space-between; padding: 5px 0; font-size: 0.8rem; border-bottom: 1px solid #1a2540; }
+.tr:last-child { border-bottom: none; }
+.tg { position: relative; width: 34px; height: 18px; flex-shrink: 0; }
+.tg input { opacity: 0; width: 0; height: 0; }
+.sl { position: absolute; inset: 0; background: var(--border); border-radius: 18px; cursor: pointer; transition: background 0.25s; }
+.sl:before { content: ''; position: absolute; width: 12px; height: 12px; background: white; border-radius: 50%; top: 3px; left: 3px; transition: transform 0.25s; }
+input:checked + .sl { background: var(--accent); }
+input:checked + .sl:before { transform: translateX(16px); }
+
+.yc { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+.btn { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-family: 'Heebo',sans-serif; font-size: 0.8rem; font-weight: 600; padding: 7px 14px; cursor: pointer; transition: all 0.2s; }
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn.p { background: var(--accent); border-color: var(--accent); color: #0a0e1a; }
+.yw { overflow-x: auto; margin-bottom: 14px; }
+table { width: 100%; border-collapse: collapse; font-size: 0.79rem; min-width: 660px; }
+thead th { background: var(--surface2); color: var(--muted); font-size: 0.64rem; text-transform: uppercase; letter-spacing: 0.7px; padding: 8px 5px; text-align: center; border-bottom: 2px solid var(--border); font-weight: 700; }
+tbody tr { border-bottom: 1px solid var(--border); }
+tbody tr:hover { background: var(--surface2); }
+tbody td { padding: 5px 4px; text-align: center; vertical-align: middle; }
+tbody td input[type="number"] { font-size: 0.77rem; padding: 4px 4px 4px 20px; min-width: 75px; }
+.yl { font-weight: 700; color: var(--accent3); font-size: 0.84rem; }
+.cg { color: var(--accent); } .cr { color: var(--red); } .co { color: var(--accent2); } .cb { color: var(--accent3); }
+.db { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 0.9rem; padding: 2px 5px; }
+.db:hover { color: var(--red); }
+.mg { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-bottom: 14px; }
+.mt { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px; text-align: center; }
+.mv { font-size: 1.25rem; font-weight: 900; letter-spacing: -1px; line-height: 1; }
+.ml { font-size: 0.62rem; color: var(--muted); margin-top: 5px; text-transform: uppercase; letter-spacing: 0.7px; }
+.cw { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 12px; }
+.cwt { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: var(--accent); margin-bottom: 12px; }
+canvas { width: 100% !important; }
+.nt { text-align: center; font-size: 0.67rem; color: var(--muted); margin-top: 12px; line-height: 1.5; }
+.es { text-align: center; color: var(--muted); font-size: 0.85rem; padding: 36px 16px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🏠 מחשבון תשואה שנתי</h1>
+  <p>נכס להשקעה – הזן נתונים לכל שנה ועקוב אחר הביצועים</p>
+</div>
+
+<div class="cur-bar">
+  <span>מטבע הזנה ותצוגה:</span>
+  <div class="cur-toggle">
+    <button id="btnGBP" class="active" onclick="setCurrency('GBP')">£ פאונד</button>
+    <button id="btnILS" onclick="setCurrency('ILS')">₪ שקל</button>
+  </div>
+  <div class="fx-wrap" id="fxWrap">
+    <span style="font-size:0.75rem;color:var(--muted)">שער: 1£=</span>
+    <input type="number" id="fxRate" value="4.70" step="0.1" oninput="refreshAll()">
+    <span style="font-size:0.75rem;color:var(--muted)">₪</span>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="goTab('settings')">⚙️ הגדרות</button>
+  <button class="tab" onclick="goTab('years')">📅 הזנה שנתית</button>
+  <button class="tab" onclick="goTab('summary')">📊 סיכום</button>
+</div>
+
+<!-- SETTINGS -->
+<div class="section active" id="tab-settings">
+  <div class="grid2">
+    <div class="card">
+      <div class="ct">📍 פרטי הנכס</div>
+      <div class="field"><label id="lbl_pp">מחיר רכישה (£)</label>
+        <div class="iw"><span class="sy" id="sy_pp">£</span><input type="number" id="s_pp" value="250000" step="1000" oninput="refreshAll()"></div></div>
+      <div class="field"><label id="lbl_eq">הון עצמי שהושקע (£)</label>
+        <div class="iw"><span class="sy" id="sy_eq">£</span><input type="number" id="s_eq" value="100000" step="1000" oninput="refreshAll()"></div></div>
+      <div class="field"><label>שנת רכישה</label>
+        <div class="iw"><span class="sy">📅</span><input type="number" id="s_yr" value="2020" min="2000" max="2035" oninput="refreshAll()"></div></div>
+    </div>
+    <div class="card">
+      <div class="ct">🔧 הוצאות ברירת מחדל</div>
+      <p style="font-size:0.7rem;color:var(--muted);margin-bottom:8px">יתמלאו אוטומטית בכל שנה חדשה</p>
+      <div class="tr"><span>מס הכנסה</span><label class="tg"><input type="checkbox" id="d_tax" checked onchange="refreshAll()"><span class="sl"></span></label></div>
+      <div class="field" style="margin-top:8px"><label>שיעור מס %</label>
+        <div class="iw"><span class="sy">%</span><input type="number" id="d_taxR" value="20" min="0" max="45" oninput="refreshAll()"></div></div>
+      <div class="tr" style="margin-top:4px"><span>ניהול / סוכן</span><label class="tg"><input type="checkbox" id="d_ag" checked onchange="refreshAll()"><span class="sl"></span></label></div>
+      <div class="field" style="margin-top:8px"><label>עמלת ניהול % משכ"ד</label>
+        <div class="iw"><span class="sy">%</span><input type="number" id="d_agP" value="10" min="0" max="30" oninput="refreshAll()"></div></div>
+      <div class="tr" style="margin-top:4px"><span id="lbl_mort">משכנתה חודשית (£)</span><label class="tg"><input type="checkbox" id="d_mg" onchange="refreshAll()"><span class="sl"></span></label></div>
+      <div class="field" style="margin-top:8px">
+        <div class="iw"><span class="sy" id="sy_mg">£</span><input type="number" id="d_mgA" value="600" step="50" oninput="refreshAll()"></div></div>
+    </div>
+    <div class="card">
+      <div class="ct">📋 הוצאות נוספות</div>
+      <div class="field"><label id="lbl_ins">ביטוח שנתי (£)</label>
+        <div class="iw"><span class="sy" id="sy_ins">£</span><input type="number" id="d_ins" value="400" oninput="refreshAll()"></div></div>
+      <div class="field"><label id="lbl_ma">תחזוקה שנתית (£)</label>
+        <div class="iw"><span class="sy" id="sy_ma">£</span><input type="number" id="d_ma" value="600" oninput="refreshAll()"></div></div>
+      <div class="field"><label id="lbl_ct">ארנונה / Council Tax (£)</label>
+        <div class="iw"><span class="sy" id="sy_ct">£</span><input type="number" id="d_ct" value="0" oninput="refreshAll()"></div></div>
+      <div class="field"><label id="lbl_ot">הוצאות אחרות (£)</label>
+        <div class="iw"><span class="sy" id="sy_ot">£</span><input type="number" id="d_ot" value="0" oninput="refreshAll()"></div></div>
+    </div>
+    <div class="card">
+      <div class="ct">🚀 התחל</div>
+      <p style="font-size:0.75rem;color:var(--muted);margin-bottom:12px;line-height:1.6">בחר מטבע למעלה, מלא פרטים, ועבור ל<strong style="color:var(--accent)">הזנה שנתית</strong>.</p>
+      <button class="btn p" style="width:100%" onclick="goTab('years');initIfEmpty()">📅 עבור להזנה שנתית</button>
+    </div>
+  </div>
+</div>
+
+<!-- YEARS -->
+<div class="section" id="tab-years">
+  <div style="max-width:1000px;margin:0 auto">
+    <div class="yc">
+      <button class="btn p" onclick="addYear()">+ הוסף שנה</button>
+      <button class="btn" onclick="goTab('summary')">📊 סיכום</button>
+      <span id="curInd" style="font-size:0.72rem;color:var(--muted)">מטבע: £</span>
+    </div>
+    <div class="yw">
+      <table id="yt" style="display:none">
+        <thead><tr>
+          <th>שנה</th><th id="th1">שכ"ד חודשי £</th><th>חודשי שכירות</th>
+          <th id="th2">הכנסה נוספת £</th><th>הוצאות</th><th id="th3">שווי נכס £</th>
+          <th>ברוטו</th><th>נטו</th><th>תשואה נטו</th><th>CoC</th><th></th>
+        </tr></thead>
+        <tbody id="yb"></tbody>
+      </table>
+    </div>
+    <div class="es" id="es">לחץ על "+ הוסף שנה" כדי להתחיל</div>
+  </div>
+</div>
+
+<!-- SUMMARY -->
+<div class="section" id="tab-summary">
+  <div style="max-width:900px;margin:0 auto">
+    <div class="mg" id="sm"></div>
+    <div class="cw"><div class="cwt">📈 תשואה נטו לאורך השנים (%)</div><canvas id="cy" height="150"></canvas></div>
+    <div class="cw"><div class="cwt" id="cit">💰 הכנסה שנתית</div><canvas id="ci" height="150"></canvas></div>
+    <div class="cw"><div class="cwt" id="cvt">🏠 שווי נכס לאורך זמן</div><canvas id="cv" height="150"></canvas></div>
+    <p class="nt">* החישוב אינדיקטיבי בלבד. מומלץ להתייעץ עם רואה חשבון.</p>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script>
+let cur = 'GBP';
+let years = [];
+let charts = {};
+
+function s() { return cur === 'ILS' ? '₪' : '£'; }
+function fx() { return parseFloat(document.getElementById('fxRate').value) || 4.70; }
+function fmt(v) { return s() + Math.round(v).toLocaleString('he-IL'); }
+function fp(v) { return v.toFixed(2) + '%'; }
+function gn(id, fb=0) { const v=parseFloat(document.getElementById(id).value); return isNaN(v)?fb:v; }
+
+function setCurrency(c) {
+  cur = c;
+  document.getElementById('btnGBP').classList.toggle('active', c==='GBP');
+  document.getElementById('btnILS').classList.toggle('active', c==='ILS');
+  document.getElementById('fxWrap').style.display = c==='ILS' ? 'flex' : 'none';
+  const sym = s();
+  // update all labels and symbols in settings
+  const updates = [
+    ['lbl_pp', `מחיר רכישה (${sym})`],
+    ['lbl_eq', `הון עצמי שהושקע (${sym})`],
+    ['lbl_mort', `משכנתה חודשית (${sym})`],
+    ['lbl_ins', `ביטוח שנתי (${sym})`],
+    ['lbl_ma', `תחזוקה שנתית (${sym})`],
+    ['lbl_ct', `ארנונה / Council Tax (${sym})`],
+    ['lbl_ot', `הוצאות אחרות (${sym})`],
+  ];
+  updates.forEach(([id, txt]) => { const el=document.getElementById(id); if(el) el.textContent=txt; });
+  ['sy_pp','sy_eq','sy_mg','sy_ins','sy_ma','sy_ct','sy_ot'].forEach(id => {
+    const el=document.getElementById(id); if(el) el.textContent=sym;
+  });
+  // table headers
+  document.getElementById('th1').textContent = `שכ"ד חודשי ${sym}`;
+  document.getElementById('th2').textContent = `הכנסה נוספת ${sym}`;
+  document.getElementById('th3').textContent = `שווי נכס ${sym}`;
+  document.getElementById('curInd').textContent = `מטבע: ${sym}`;
+  refreshAll();
+}
+
+function goTab(id) {
+  document.querySelectorAll('.section').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  document.querySelectorAll('.tab').forEach(el => {
+    if(el.getAttribute('onclick') && el.getAttribute('onclick').includes("'"+id+"'")) el.classList.add('active');
+  });
+  if(id==='summary') renderSummary();
+}
+
+function getDefs() {
+  return {
+    taxOn: document.getElementById('d_tax').checked,
+    taxR: gn('d_taxR',20),
+    agOn: document.getElementById('d_ag').checked,
+    agP: gn('d_agP',10),
+    mgOn: document.getElementById('d_mg').checked,
+    mgA: gn('d_mgA',0),
+    ins: gn('d_ins',0),
+    ma: gn('d_ma',0),
+    ct: gn('d_ct',0),
+    ot: gn('d_ot',0),
+  };
+}
+
+function nextYr() {
+  if(years.length===0) return gn('s_yr',2020);
+  return years[years.length-1].year+1;
+}
+
+function addYear() {
+  const d=getDefs();
+  const pp=gn('s_pp',250000);
+  years.push({ year:nextYr(), rent:cur==='ILS'?5000:1200, occ:11, extra:0, val:pp, ...d });
+  renderTable();
+}
+
+function delYear(i) { years.splice(i,1); renderTable(); }
+function initIfEmpty() { if(years.length===0) addYear(); }
+function upd(i,f,v) { years[i][f]=parseFloat(v)||0; renderTable(); }
+
+function calc(y) {
+  const gross = y.rent*y.occ + (y.extra||0);
+  const ag = y.agOn ? y.rent*y.occ*(y.agP/100) : 0;
+  const mg = y.mgOn ? y.mgA*12 : 0;
+  const preExp = ag+mg+(y.ins||0)+(y.ma||0)+(y.ct||0)+(y.ot||0);
+  const tax = y.taxOn ? Math.max(0,gross-preExp)*(y.taxR/100) : 0;
+  const exp = preExp+tax;
+  const net = gross-exp;
+  const eq=gn('s_eq',100000), pp=gn('s_pp',250000), val=y.val||pp;
+  return { gross, exp, net,
+    gy: val>0?(gross/val)*100:0,
+    ny: val>0?(net/val)*100:0,
+    coc: eq>0?(net/eq)*100:0 };
+}
+
+function renderTable() {
+  const tbody=document.getElementById('yb'), es=document.getElementById('es'), yt=document.getElementById('yt');
+  if(years.length===0){ tbody.innerHTML=''; es.style.display='block'; yt.style.display='none'; return; }
+  es.style.display='none'; yt.style.display='table';
+  const sym=s();
+  tbody.innerHTML = years.map((y,i) => {
+    const c=calc(y);
+    const nc=c.net>=0?'cg':'cr', yc=c.ny>=0?'cg':'cr', cc=c.coc>=0?'cg':'cr';
+    return `<tr>
+      <td class="yl">${y.year}</td>
+      <td><div class="iw"><span class="sy">${sym}</span><input type="number" value="${y.rent}" onchange="upd(${i},'rent',this.value)" style="min-width:75px"></div></td>
+      <td><div class="iw"><span class="sy">📆</span><input type="number" value="${y.occ}" min="1" max="12" onchange="upd(${i},'occ',this.value)" style="min-width:60px"></div></td>
+      <td><div class="iw"><span class="sy">${sym}</span><input type="number" value="${y.extra||0}" onchange="upd(${i},'extra',this.value)" style="min-width:70px"></div></td>
+      <td><button class="btn" style="font-size:0.69rem;padding:4px 7px" onclick="editExp(${i})">✏️ ${fmt(c.exp)}</button></td>
+      <td><div class="iw"><span class="sy">${sym}</span><input type="number" value="${y.val||''}" onchange="upd(${i},'val',this.value)" style="min-width:85px" placeholder="שווי"></div></td>
+      <td class="cb" style="font-weight:600">${fmt(c.gross)}</td>
+      <td class="${nc}" style="font-weight:600">${fmt(c.net)}</td>
+      <td class="${yc}" style="font-weight:600">${fp(c.ny)}</td>
+      <td class="${cc}" style="font-weight:600">${fp(c.coc)}</td>
+      <td><button class="db" onclick="delYear(${i})">✕</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function editExp(i) {
+  const y=years[i], sym=s();
+  const ov=document.createElement('div');
+  ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,0.78);z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px';
+  ov.innerHTML=`<div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:22px;width:100%;max-width:390px;max-height:90vh;overflow-y:auto">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <span style="font-weight:700;font-size:0.95rem">הוצאות ${y.year}</span>
+      <button onclick="this.closest('[style*=fixed]').remove()" style="background:none;border:none;color:var(--muted);font-size:1.3rem;cursor:pointer">✕</button>
+    </div>
+    <div class="tr"><span>מס הכנסה</span><label class="tg"><input type="checkbox" id="e_tx" ${y.taxOn?'checked':''}><span class="sl"></span></label></div>
+    <div class="field" style="margin-top:8px"><label>שיעור מס %</label><div class="iw"><span class="sy">%</span><input type="number" id="e_tr" value="${y.taxR}"></div></div>
+    <div class="tr" style="margin-top:4px"><span>ניהול / סוכן</span><label class="tg"><input type="checkbox" id="e_ag" ${y.agOn?'checked':''}><span class="sl"></span></label></div>
+    <div class="field" style="margin-top:8px"><label>עמלת ניהול %</label><div class="iw"><span class="sy">%</span><input type="number" id="e_ap" value="${y.agP}"></div></div>
+    <div class="tr" style="margin-top:4px"><span>משכנתה חודשית (${sym})</span><label class="tg"><input type="checkbox" id="e_mg" ${y.mgOn?'checked':''}><span class="sl"></span></label></div>
+    <div class="field" style="margin-top:8px"><div class="iw"><span class="sy">${sym}</span><input type="number" id="e_ma" value="${y.mgA}"></div></div>
+    <div class="field"><label>ביטוח שנתי (${sym})</label><div class="iw"><span class="sy">${sym}</span><input type="number" id="e_in" value="${y.ins||0}"></div></div>
+    <div class="field"><label>תחזוקה שנתית (${sym})</label><div class="iw"><span class="sy">${sym}</span><input type="number" id="e_m2" value="${y.ma||0}"></div></div>
+    <div class="field"><label>ארנונה / Council Tax (${sym})</label><div class="iw"><span class="sy">${sym}</span><input type="number" id="e_ct" value="${y.ct||0}"></div></div>
+    <div class="field"><label>אחר (${sym})</label><div class="iw"><span class="sy">${sym}</span><input type="number" id="e_ot" value="${y.ot||0}"></div></div>
+    <button class="btn p" style="width:100%;margin-top:10px" onclick="saveExp(${i},this)">✔ שמור</button>
+  </div>`;
+  document.body.appendChild(ov);
+}
+
+function saveExp(i,btn) {
+  const cb=id=>document.getElementById(id).checked, n=id=>parseFloat(document.getElementById(id).value)||0;
+  years[i].taxOn=cb('e_tx'); years[i].taxR=n('e_tr');
+  years[i].agOn=cb('e_ag'); years[i].agP=n('e_ap');
+  years[i].mgOn=cb('e_mg'); years[i].mgA=n('e_ma');
+  years[i].ins=n('e_in'); years[i].ma=n('e_m2');
+  years[i].ct=n('e_ct'); years[i].ot=n('e_ot');
+  btn.closest('[style*=fixed]').remove();
+  renderTable();
+}
+
+function renderSummary() {
+  if(years.length===0){
+    document.getElementById('sm').innerHTML='<p style="color:var(--muted);grid-column:1/-1;text-align:center;padding:30px">אין נתונים עדיין.</p>';
+    return;
+  }
+  const cs=years.map(y=>({...calc(y),year:y.year,val:y.val}));
+  const pp=gn('s_pp',250000), eq=gn('s_eq',100000);
+  const tNet=cs.reduce((a,c)=>a+c.net,0), tGross=cs.reduce((a,c)=>a+c.gross,0);
+  const avgY=cs.reduce((a,c)=>a+c.ny,0)/cs.length, avgC=cs.reduce((a,c)=>a+c.coc,0)/cs.length;
+  const latV=cs[cs.length-1].val||pp, cap=latV-pp;
+  const sym=s();
+  document.getElementById('sm').innerHTML=`
+    <div class="mt"><div class="mv cg">${fp(avgY)}</div><div class="ml">תשואה נטו ממוצעת</div></div>
+    <div class="mt"><div class="mv cb">${fp(avgC)}</div><div class="ml">Cash-on-Cash ממוצע</div></div>
+    <div class="mt"><div class="mv cg">${fmt(tNet)}</div><div class="ml">סה"כ הכנסה נטו</div></div>
+    <div class="mt"><div class="mv co">${fmt(tGross)}</div><div class="ml">סה"כ הכנסה ברוטו</div></div>
+    <div class="mt"><div class="mv ${cap>=0?'cg':'cr'}">${fmt(cap)}</div><div class="ml">רווח הון (לא ממומש)</div></div>
+    <div class="mt"><div class="mv cb">${fmt(tNet+cap)}</div><div class="ml">סה"כ תשואה כוללת</div></div>
+    <div class="mt"><div class="mv">${years.length}</div><div class="ml">שנות בעלות</div></div>
+    <div class="mt"><div class="mv co">${fmt(latV)}</div><div class="ml">שווי נכס נוכחי</div></div>`;
+  document.getElementById('cit').textContent=`💰 הכנסה שנתית (${sym})`;
+  document.getElementById('cvt').textContent=`🏠 שווי נכס לאורך זמן (${sym})`;
+  const labs=cs.map(c=>c.year.toString());
+  const base={ responsive:true, plugins:{legend:{display:false}}, scales:{
+    x:{grid:{color:'#1a2540'},ticks:{color:'#64748b',font:{family:'Heebo'}}},
+    y:{grid:{color:'#1a2540'},ticks:{color:'#64748b',font:{family:'Heebo'}}}
+  }};
+  if(charts.y) charts.y.destroy();
+  charts.y=new Chart(document.getElementById('cy'),{type:'line',data:{labels:labs,datasets:[{data:cs.map(c=>+c.ny.toFixed(2)),borderColor:'#00d4aa',backgroundColor:'rgba(0,212,170,0.1)',fill:true,tension:0.4,pointBackgroundColor:'#00d4aa',pointRadius:5}]},options:{...base,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>ctx.raw+'%'}}}}});
+  if(charts.i) charts.i.destroy();
+  charts.i=new Chart(document.getElementById('ci'),{type:'bar',data:{labels:labs,datasets:[{label:'ברוטו',data:cs.map(c=>Math.round(c.gross)),backgroundColor:'rgba(99,179,237,0.5)',borderColor:'#63b3ed',borderWidth:1},{label:'נטו',data:cs.map(c=>Math.round(c.net)),backgroundColor:'rgba(0,212,170,0.6)',borderColor:'#00d4aa',borderWidth:1}]},options:{...base,plugins:{legend:{display:true,labels:{color:'#94a3b8',font:{family:'Heebo'}}}}}});
+  if(charts.v) charts.v.destroy();
+  charts.v=new Chart(document.getElementById('cv'),{type:'line',data:{labels:labs,datasets:[{data:cs.map(c=>c.val||pp),borderColor:'#f6ad55',backgroundColor:'rgba(246,173,85,0.1)',fill:true,tension:0.4,pointBackgroundColor:'#f6ad55',pointRadius:5}]},options:base});
+}
+
+function refreshAll() { renderTable(); renderSummary(); }
+</script>
+</body>
+</html>
